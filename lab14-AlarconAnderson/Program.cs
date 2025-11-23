@@ -5,6 +5,10 @@ using lab14_AlarconAnderson.DTOs;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configurar el puerto para Railway/Render
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
 // Configurar PostgreSQL
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -18,14 +22,39 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Configurar Swagger UI
+// Configurar Swagger UI (habilitado en todos los ambientes para demo)
+app.UseSwagger();
+app.UseSwaggerUI(c => 
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "API de Notas v1");
+    c.RoutePrefix = "swagger";
+});
+
+// Deshabilitar redirección HTTPS en producción (Railway/Render manejan SSL)
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "API de Notas v1"));
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
+// Endpoint raíz para verificar que la API está funcionando
+app.MapGet("/", () => Results.Ok(new
+{
+    message = "API de Notas - .NET 9",
+    version = "1.0.0",
+    swagger = "/swagger",
+    endpoints = new
+    {
+        getAllNotas = "GET /api/notas",
+        getNotaById = "GET /api/notas/{id}",
+        createNota = "POST /api/notas",
+        updateNota = "PUT /api/notas/{id}",
+        deleteNota = "DELETE /api/notas/{id}"
+    },
+    github = "https://github.com/RedDeadth/lab14-Dotnet"
+}))
+.WithName("Root")
+.WithTags("Info")
+.Produces(200);
 
 // CRUD Endpoints
 

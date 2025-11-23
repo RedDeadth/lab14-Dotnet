@@ -1,0 +1,14 @@
+**/.git
+**/.gitignore
+**/.vs
+**/.vscode
+**/.idea
+**/bin
+**/obj
+**/published
+**/publish
+**/*.md
+**/node_modules
+**/.DS_Store
+**/Thumbs.db
+**/.github
