@@ -1,0 +1,75 @@
+name: Build and Deploy .NET Application
+
+on:
+  push:
+    branches:
+      - main  # Se ejecuta automáticamente cuando se suben cambios a la rama principal
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out code
+      uses: actions/checkout@v4
+
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore lab14-AlarconAnderson/lab14-AlarconAnderson.csproj
+
+    - name: Build application
+      run: dotnet build lab14-AlarconAnderson/lab14-AlarconAnderson.csproj --configuration Release --no-restore
+
+    - name: Run tests (opcional)
+      run: dotnet test lab14-AlarconAnderson/lab14-AlarconAnderson.csproj --no-restore --verbosity normal
+      continue-on-error: true
+
+    - name: Publish application
+      run: dotnet publish lab14-AlarconAnderson/lab14-AlarconAnderson.csproj --configuration Release --output ./published --no-restore
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: published-app
+        path: ./published
+
+    # Ejemplo de despliegue por SCP (descomentar y configurar según necesites)
+    # - name: Deploy to server via SCP
+    #   env:
+    #     SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+    #     SERVER_HOST: ${{ secrets.SERVER_HOST }}
+    #     SERVER_USER: ${{ secrets.SERVER_USER }}
+    #     DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+    #   run: |
+    #     mkdir -p ~/.ssh
+    #     echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    #     chmod 600 ~/.ssh/id_rsa
+    #     ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts
+    #     scp -r ./published/* $SERVER_USER@$SERVER_HOST:$DEPLOY_PATH
+
+  # Job alternativo para despliegue en Azure
+  # deploy-azure:
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   if: github.ref == 'refs/heads/main'
+  #   
+  #   steps:
+  #   - name: Download artifacts
+  #     uses: actions/download-artifact@v4
+  #     with:
+  #       name: published-app
+  #       path: ./published
+  #   
+  #   - name: Deploy to Azure Web App
+  #     uses: azure/webapps-deploy@v2
+  #     with:
+  #       app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+  #       publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+  #       package: ./published
