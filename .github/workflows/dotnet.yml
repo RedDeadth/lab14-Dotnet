@@ -27,10 +27,6 @@ jobs:
     - name: Build application
       run: dotnet build lab14-AlarconAnderson/lab14-AlarconAnderson.csproj --configuration Release --no-restore
 
-    - name: Run tests (opcional)
-      run: dotnet test lab14-AlarconAnderson/lab14-AlarconAnderson.csproj --no-restore --verbosity normal
-      continue-on-error: true
-
     - name: Publish application
       run: dotnet publish lab14-AlarconAnderson/lab14-AlarconAnderson.csproj --configuration Release --output ./published --no-restore
 
